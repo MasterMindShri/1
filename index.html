@@ -3,956 +3,840 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nova Jewelry</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    
+    <title>TaskMaster Pro</title>
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
     <style>
-        /* Custom Font Assignments */
-        .font-serif { font-family: 'Playfair Display', serif; }
-        .font-sans { font-family: 'Inter', sans-serif; }
-        
-        /* Utilities */
-        .scrollbar-hide::-webkit-scrollbar { display: none; }
-        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
-        
-        .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
-        
-        /* Animations */
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        .animate-fade-in { animation: fadeIn 0.5s ease-out forwards; }
-        
-        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        .animate-slide-up { animation: slideUp 0.8s ease-out forwards; }
+        /* ========================
+           VARIABLES & THEMING
+        ======================== */
+        :root {
+            /* Light Mode (Default) */
+            --bg-gradient: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            --glass-bg: rgba(255, 255, 255, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --text-primary: #1f2937;
+            --text-secondary: #4b5563;
+            --text-muted: #9ca3af;
+            --accent: #6366f1;
+            --accent-hover: #4f46e5;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --success: #10b981;
+            --surface: #ffffff;
+            --item-bg: rgba(255, 255, 255, 0.8);
+            --item-bg-hover: rgba(255, 255, 255, 0.95);
+            
+            /* Priorities */
+            --prio-low: #3b82f6;
+            --prio-med: #f59e0b;
+            --prio-high: #ef4444;
 
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(20px); }
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-glass: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        [data-theme="dark"] {
+            --bg-gradient: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            --glass-bg: rgba(17, 24, 39, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-primary: #f9fafb;
+            --text-secondary: #d1d5db;
+            --text-muted: #6b7280;
+            --accent: #818cf8;
+            --accent-hover: #6366f1;
+            --surface: #1f2937;
+            --item-bg: rgba(31, 41, 55, 0.8);
+            --item-bg-hover: rgba(55, 65, 81, 0.95);
+            --shadow-glass: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        /* ========================
+           RESET & BASE
+        ======================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 3rem 1rem;
+            transition: background 0.5s ease;
+        }
+
+        /* ========================
+           UI COMPONENTS
+        ======================== */
+        .theme-toggle {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: var(--text-primary);
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-md);
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: var(--shadow-glass);
+        }
+
+        .header {
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, var(--accent), #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .counters {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .counters .dot {
+            margin: 0 0.5rem;
+            color: var(--text-muted);
+        }
+
+        /* Forms & Inputs */
+        .task-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        #task-input {
+            width: 100%;
+            padding: 1.2rem 1.5rem;
+            border-radius: 16px;
+            border: 2px solid transparent;
+            background: var(--surface);
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            outline: none;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+        }
+
+        #task-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+        }
+
+        .meta-inputs {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .meta-input {
+            padding: 0.8rem 1rem;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            background: var(--surface);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            outline: none;
+            flex: 1;
+            cursor: pointer;
+            transition: border-color 0.3s ease;
+        }
+
+        .meta-input:focus {
+            border-color: var(--accent);
+        }
+
+        .btn-add {
+            padding: 0.8rem 1.5rem;
+            border-radius: 12px;
+            border: none;
+            background: var(--accent);
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .btn-add:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Controls & Filters */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .filters {
+            display: flex;
+            gap: 0.5rem;
+            background: var(--surface);
+            padding: 0.4rem;
+            border-radius: 12px;
+        }
+
+        .filter-btn {
+            background: transparent;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .filter-btn.active {
+            background: var(--glass-bg);
+            color: var(--accent);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-clear {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .btn-clear:hover {
+            color: var(--danger);
+            text-decoration: underline;
+        }
+
+        /* Task List & Items */
+        .task-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .task-item {
+            background: var(--item-bg);
+            border-radius: 16px;
+            padding: 1rem 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease, transform 0.2s ease, opacity 0.3s ease;
+            border: 1px solid transparent;
+            animation: slideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            cursor: grab;
+        }
+
+        .task-item:hover {
+            background: var(--item-bg-hover);
+            transform: translateX(4px);
+            border-color: var(--glass-border);
+        }
+
+        .task-item.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+            background: var(--surface);
+            box-shadow: var(--shadow-glass);
+        }
+
+        /* Checkbox */
+        .checkbox-wrapper {
+            position: relative;
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .checkbox-wrapper input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .checkmark {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 24px;
+            width: 24px;
+            background-color: var(--surface);
+            border: 2px solid var(--text-muted);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .checkbox-wrapper input:checked ~ .checkmark {
+            background-color: var(--success);
+            border-color: var(--success);
+        }
+
+        .checkmark:after {
+            content: "";
+            position: absolute;
+            display: none;
+            left: 8px;
+            top: 4px;
+            width: 5px;
+            height: 10px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+
+        .checkbox-wrapper input:checked ~ .checkmark:after {
+            display: block;
+            animation: checkAnim 0.2s ease-in-out forwards;
+        }
+
+        /* Task Content */
+        .task-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            min-width: 0;
+        }
+
+        .task-text {
+            font-size: 1.05rem;
+            color: var(--text-primary);
+            word-break: break-word;
+            transition: color 0.3s ease;
+            outline: none;
+        }
+
+        .task-text[contenteditable="true"] {
+            background: var(--surface);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            border: 1px dashed var(--accent);
+        }
+
+        .task-item.completed .task-text {
+            color: var(--text-muted);
+            text-decoration: line-through;
+        }
+
+        /* Meta Tags */
+        .task-meta {
+            display: flex;
+            gap: 0.8rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .tag-priority {
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            color: white;
+        }
+
+        .tag-priority.low { background: var(--prio-low); }
+        .tag-priority.medium { background: var(--prio-med); }
+        .tag-priority.high { background: var(--prio-high); }
+
+        .tag-date {
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.2rem;
+        }
+
+        /* Actions */
+        .task-actions {
+            display: flex;
+            gap: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .task-item:hover .task-actions {
+            opacity: 1;
+        }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all 0.2s ease;
+            padding: 0.3rem;
+            border-radius: 6px;
+        }
+
+        .btn-icon:hover {
+            background: var(--surface);
+        }
+
+        .btn-icon.edit:hover { color: var(--accent); }
+        .btn-icon.delete:hover { color: var(--danger); }
+
+        /* Animations */
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(15px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        .animate-fade-in-up { animation: fadeInUp 0.4s ease-out forwards; }
+
+        @keyframes checkAnim {
+            0% { height: 0; width: 0; opacity: 0; }
+            100% { height: 10px; width: 5px; opacity: 1; }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .app-container {
+                padding: 1.5rem;
+                border-radius: 20px;
+            }
+            .header h1 { font-size: 2rem; }
+            .meta-inputs { flex-direction: column; }
+            .task-actions { opacity: 1; }
+            .controls { flex-direction: column; align-items: stretch; }
+            .filters { justify-content: space-between; }
+            .btn-clear { margin-top: 0.5rem; text-align: center; }
+        }
     </style>
 </head>
-<body class="font-sans text-gray-900 selection:bg-amber-100 bg-white min-h-screen">
+<body>
+    <button id="theme-toggle" class="theme-toggle" aria-label="Toggle Dark Mode">
+        <i class='bx bx-moon'></i>
+    </button>
 
-    <!-- App Container -->
-    <div id="app" class="relative min-h-screen"></div>
-    
-    <!-- Modal Layer -->
-    <div id="modal-layer"></div>
+    <div class="app-container">
+        <header class="header">
+            <h1>TaskMaster</h1>
+            <div class="counters">
+                <span id="total-tasks">Total: 0</span>
+                <span class="dot">•</span>
+                <span id="remaining-tasks">Remaining: 0</span>
+            </div>
+        </header>
+
+        <form id="task-form" class="task-form">
+            <div class="input-group">
+                <input type="text" id="task-input" placeholder="What needs to be done?" autocomplete="off">
+            </div>
+            <div class="meta-inputs">
+                <input type="date" id="task-date" class="meta-input">
+                <select id="task-priority" class="meta-input">
+                    <option value="low">Low Priority</option>
+                    <option value="medium" selected>Med Priority</option>
+                    <option value="high">High Priority</option>
+                </select>
+                <button type="submit" class="btn-add">
+                    <i class='bx bx-plus'></i> Add
+                </button>
+            </div>
+        </form>
+
+        <div class="controls">
+            <div class="filters">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="pending">Pending</button>
+                <button class="filter-btn" data-filter="completed">Completed</button>
+            </div>
+            <button id="clear-completed" class="btn-clear">Clear Completed</button>
+        </div>
+
+        <ul id="task-list" class="task-list">
+            </ul>
+    </div>
 
     <script>
-        // --- DATA ---
-        const MOCK_PRODUCTS = [
-            { id: 'r1', name: 'Ethereal Diamond Solitaire', price: 4500, category: 'Rings', image: 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&q=80&w=800', rating: 4.9, reviews: 128, description: 'A timeless 1.5 carat brilliant-cut diamond set in 18k white gold. The band features a comfort fit design suitable for everyday wear while maintaining maximum sparkle.', material: '18k White Gold', stone: 'Diamond', inStock: true, isNew: false },
-            { id: 'n1', name: 'Nova Constellation Necklace', price: 1250, category: 'Necklaces', image: 'https://images.unsplash.com/photo-1599643478518-17488fbbcd75?auto=format&fit=crop&q=80&w=800', rating: 4.7, reviews: 84, description: 'Inspired by the night sky, this delicate pendant features scattered diamonds representing the Nova constellation.', material: '14k Yellow Gold', stone: 'Diamond', inStock: true, isNew: true },
-            { id: 'e1', name: 'Sapphire Drop Earrings', price: 2800, category: 'Earrings', image: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&q=80&w=800', rating: 4.8, reviews: 56, description: 'Deep blue sapphires surrounded by a halo of pave diamonds. Elegant and sophisticated for evening wear.', material: 'Platinum', stone: 'Sapphire', inStock: true, isNew: false },
-            { id: 'b1', name: 'Gold Chain Bracelet', price: 890, category: 'Bracelets', image: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&q=80&w=800', rating: 4.5, reviews: 42, description: 'A classic chunky gold chain bracelet that makes a statement. Perfect for layering or wearing solo.', material: '18k Yellow Gold', stone: 'None', inStock: true, isNew: false },
-            { id: 'r2', name: 'Vintage Rose Halo Ring', price: 3200, category: 'Rings', image: 'https://images.unsplash.com/photo-1603561591411-07134e71a2a9?auto=format&fit=crop&q=80&w=800', rating: 5.0, reviews: 210, description: 'Vintage-inspired design featuring a rose-cut center diamond surrounded by a floral halo.', material: 'Rose Gold', stone: 'Diamond', inStock: true, isNew: true },
-            { id: 'n2', name: 'Pearl Strand Necklace', price: 1500, category: 'Necklaces', image: 'https://images.unsplash.com/photo-1599643477877-530eb83abc8e?auto=format&fit=crop&q=80&w=800', rating: 4.6, reviews: 35, description: 'Freshwater pearls hand-strung on silk thread. A wardrobe staple that exudes grace.', material: 'Silk & Silver Clasp', stone: 'Pearl', inStock: true, isNew: false },
-            { id: 'r3', name: 'Emerald Cut Emerald', price: 5600, category: 'Rings', image: 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&q=80&w=800', rating: 4.9, reviews: 15, description: 'A stunning emerald cut emerald from Colombia, set in a minimal gold band.', material: '18k Yellow Gold', stone: 'Emerald', inStock: true, isNew: true },
-            { id: 'e2', name: 'Gold Hoop Earrings', price: 450, category: 'Earrings', image: 'https://images.unsplash.com/photo-1630019852942-f89202989a51?auto=format&fit=crop&q=80&w=800', rating: 4.4, reviews: 300, description: 'Everyday essential gold hoops. Lightweight and hypoallergenic.', material: '14k Gold Vermeil', stone: 'None', inStock: true, isNew: false },
-            { id: 'b2', name: 'Diamond Tennis Bracelet', price: 6500, category: 'Bracelets', image: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&q=80&w=800', rating: 5.0, reviews: 90, description: 'The ultimate luxury. 3 carats of diamonds set in a fluid line of brilliance.', material: '18k White Gold', stone: 'Diamond', inStock: false, isNew: false },
-            { id: 'r4', name: 'Black Diamond Band', price: 1800, category: 'Rings', image: 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&q=80&w=800', rating: 4.7, reviews: 55, description: 'Edgy and modern. A full eternity band of pave set black diamonds.', material: 'Black Rhodium Plated Gold', stone: 'Black Diamond', inStock: true, isNew: false }
-        ];
+        /* ========================
+           STATE MANAGEMENT
+        ======================== */
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+        let currentFilter = 'all';
 
-        // --- STATE MANAGEMENT ---
-        const state = {
-            cart: [],
-            wishlist: [],
-            user: null,
-            activeTab: 'home',
-            navParams: {}, // Stores data for Product Detail or Category Filters
-            isAuthModalOpen: false,
-            // UI Specific States
-            checkoutStep: 1,
-            checkoutLoading: false,
-            productDetail: {
-                selectedSize: null,
-                activeImg: 0
-            },
-            explore: {
-                search: '',
-                category: 'All',
-                priceRange: 'all'
-            },
-            auth: {
-                isLogin: true,
-                email: '',
-                password: ''
-            }
-        };
+        /* ========================
+           DOM ELEMENTS
+        ======================== */
+        const taskForm = document.getElementById('task-form');
+        const taskInput = document.getElementById('task-input');
+        const taskDate = document.getElementById('task-date');
+        const taskPriority = document.getElementById('task-priority');
+        const taskList = document.getElementById('task-list');
+        const totalTasksEl = document.getElementById('total-tasks');
+        const remainingTasksEl = document.getElementById('remaining-tasks');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const clearCompletedBtn = document.getElementById('clear-completed');
+        const themeToggleBtn = document.getElementById('theme-toggle');
 
-        // --- UTILS ---
-        const formatCurrency = (amount) => {
-            return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
-        };
+        /* ========================
+           INITIALIZATION
+        ======================== */
+        function init() {
+            initTheme();
+            renderTasks();
+            setupEventListeners();
+        }
 
-        // --- ACTIONS ---
-        const actions = {
-            render: () => {
-                renderApp();
-                renderModal();
-                lucide.createIcons();
-            },
-            
-            navigate: (screen, params = {}) => {
-                state.activeTab = screen;
-                state.navParams = params;
-                // Reset specific states on nav
-                if (screen === 'explore' && params.category) {
-                    state.explore.category = params.category;
-                    state.explore.search = '';
-                    state.explore.priceRange = 'all';
-                }
-                if (screen === 'product') {
-                    state.productDetail = { selectedSize: null, activeImg: 0 };
-                }
-                if (screen === 'checkout') {
-                    state.checkoutStep = 1;
-                    state.checkoutLoading = false;
-                }
-                window.scrollTo(0, 0);
-                actions.render();
-            },
+        /* ========================
+           EVENT LISTENERS
+        ======================== */
+        function setupEventListeners() {
+            taskForm.addEventListener('submit', addTask);
+            clearCompletedBtn.addEventListener('click', clearCompleted);
+            themeToggleBtn.addEventListener('click', toggleTheme);
 
-            addToCart: (productId, quantity = 1, size = null) => {
-                const product = MOCK_PRODUCTS.find(p => p.id === productId);
-                const existing = state.cart.find(item => item.id === productId && item.size === size);
-                
-                if (existing) {
-                    existing.quantity += quantity;
-                } else {
-                    state.cart.push({ ...product, quantity, size });
-                }
-                alert('Added to cart');
-                actions.render();
-            },
-
-            removeFromCart: (itemId, size) => {
-                state.cart = state.cart.filter(item => !(item.id === itemId && item.size === size));
-                actions.render();
-            },
-
-            updateQuantity: (itemId, size, delta) => {
-                const item = state.cart.find(item => item.id === itemId && item.size === size);
-                if (item) {
-                    item.quantity = Math.max(1, item.quantity + delta);
-                    actions.render();
-                }
-            },
-
-            toggleWishlist: (productId) => {
-                const product = MOCK_PRODUCTS.find(p => p.id === productId);
-                const exists = state.wishlist.find(p => p.id === productId);
-                if (exists) {
-                    state.wishlist = state.wishlist.filter(p => p.id !== productId);
-                } else {
-                    state.wishlist.push(product);
-                }
-                actions.render();
-            },
-
-            setAuthModal: (isOpen) => {
-                state.isAuthModalOpen = isOpen;
-                actions.render();
-            },
-
-            login: (email) => {
-                state.user = { email: email, name: 'Nova Member', id: 'u1' };
-                state.isAuthModalOpen = false;
-                actions.render();
-            },
-
-            logout: () => {
-                state.user = null;
-                state.cart = [];
-                state.wishlist = [];
-                state.activeTab = 'home';
-                actions.render();
-            },
-
-            // Checkout Logic
-            setCheckoutStep: (step) => {
-                state.checkoutStep = step;
-                actions.render();
-            },
-
-            processPayment: () => {
-                state.checkoutLoading = true;
-                actions.render();
-                setTimeout(() => {
-                    state.checkoutLoading = false;
-                    state.checkoutStep = 3;
-                    state.cart = []; // clear cart on success
-                    actions.render();
-                }, 2000);
-            },
-
-            // Explore Logic
-            setExploreCategory: (cat) => {
-                state.explore.category = cat;
-                actions.render();
-            },
-            
-            setExplorePrice: (range) => {
-                state.explore.priceRange = range;
-                actions.render();
-            },
-
-            setExploreSearch: (val) => {
-                state.explore.search = val;
-                // Only re-render grid, usually. But for simplicity, full re-render is fine here
-                // To avoid focus loss, we will re-render and focus back, or use a partial render.
-                // For this implementation, we will do full render and restore focus.
-                actions.render();
-                const input = document.getElementById('search-input');
-                if(input) {
-                    input.focus();
-                    input.setSelectionRange(input.value.length, input.value.length);
-                }
-            },
-
-            // Product Detail Logic
-            setDetailSize: (size) => {
-                state.productDetail.selectedSize = size;
-                actions.render();
-            },
-            setDetailImg: (index) => {
-                state.productDetail.activeImg = index;
-                actions.render();
-            },
-            
-            // Auth Form Logic
-            toggleAuthMode: () => {
-                state.auth.isLogin = !state.auth.isLogin;
-                actions.render();
-            }
-        };
-
-        // --- COMPONENTS (HTML Generators) ---
-
-        const Button = (text, onClick, variant = 'primary', fullWidth = false, disabled = false) => {
-            const baseStyle = "px-6 py-3 font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 rounded-none";
-            const variants = {
-                primary: "bg-gray-900 text-white hover:bg-gray-800 active:transform active:scale-95",
-                secondary: "bg-amber-600 text-white hover:bg-amber-700 active:transform active:scale-95",
-                outline: "border-2 border-gray-900 text-gray-900 hover:bg-gray-50",
-                ghost: "text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg",
-            };
-            
-            return `
-                <button 
-                    onclick="${onClick}" 
-                    ${disabled ? 'disabled' : ''}
-                    class="${baseStyle} ${variants[variant]} ${fullWidth ? 'w-full' : ''}"
-                >
-                    ${text}
-                </button>
-            `;
-        };
-
-        const ProductCard = (product) => {
-            const isWishlisted = state.wishlist.some(p => p.id === product.id);
-            const heartFill = isWishlisted ? 'fill-red-500 text-red-500' : 'text-gray-900';
-            
-            return `
-            <div class="group relative bg-white cursor-pointer" onclick="actions.navigate('product', { id: '${product.id}' })">
-                <div class="relative aspect-[4/5] overflow-hidden bg-gray-100">
-                    <img 
-                        src="${product.image}" 
-                        alt="${product.name}"
-                        class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-                    />
-                    ${product.isNew ? `
-                        <span class="absolute top-3 left-3 bg-white/90 backdrop-blur text-xs font-bold px-3 py-1 uppercase tracking-wider">
-                            New
-                        </span>
-                    ` : ''}
-                    <button 
-                        class="absolute top-3 right-3 p-2 rounded-full bg-white/90 backdrop-blur hover:bg-white transition-colors z-10"
-                        onclick="event.stopPropagation(); actions.toggleWishlist('${product.id}')"
-                    >
-                        <i data-lucide="heart" width="18" height="18" class="${heartFill}"></i>
-                    </button>
-                    ${!product.inStock ? `
-                        <div class="absolute inset-0 bg-white/60 flex items-center justify-center">
-                            <span class="bg-gray-900 text-white px-4 py-2 text-sm font-medium">Sold Out</span>
-                        </div>
-                    ` : ''}
-                </div>
-                <div class="pt-4 pb-2">
-                    <div class="flex justify-between items-start">
-                        <div>
-                            <p class="text-xs text-gray-500 uppercase tracking-wide">${product.category}</p>
-                            <h3 class="font-serif text-lg text-gray-900 group-hover:text-amber-700 transition-colors mt-1">${product.name}</h3>
-                        </div>
-                        <p class="font-medium text-gray-900">${formatCurrency(product.price)}</p>
-                    </div>
-                </div>
-            </div>
-            `;
-        };
-
-        const AppHeader = () => {
-            const cartCount = state.cart.length;
-            
-            return `
-            <header class="fixed top-0 left-0 right-0 h-16 bg-white/80 backdrop-blur-md z-50 border-b border-gray-100 px-6 flex items-center justify-between">
-                <button onclick="actions.navigate('explore')" class="md:hidden">
-                    <i data-lucide="search" width="24"></i>
-                </button>
-
-                <div class="flex items-center gap-8 hidden md:flex">
-                    <button onclick="actions.navigate('explore', { category: 'Rings' })" class="text-sm font-medium hover:text-amber-600">Rings</button>
-                    <button onclick="actions.navigate('explore', { category: 'Necklaces' })" class="text-sm font-medium hover:text-amber-600">Necklaces</button>
-                </div>
-
-                <button onclick="actions.navigate('home')" class="absolute left-1/2 -translate-x-1/2">
-                    <span class="font-serif text-2xl font-bold tracking-widest text-gray-900">NOVA</span>
-                </button>
-
-                <div class="flex items-center gap-4">
-                    <button onclick="actions.navigate('explore')" class="hidden md:block hover:text-amber-600"><i data-lucide="search" width="22"></i></button>
-                    <button onclick="actions.navigate('wishlist')" class="hidden md:block hover:text-amber-600"><i data-lucide="heart" width="22"></i></button>
-                    <button onclick="actions.navigate('cart')" class="relative hover:text-amber-600">
-                        <i data-lucide="shopping-bag" width="22"></i>
-                        ${cartCount > 0 ? `
-                            <span class="absolute -top-1 -right-1 w-4 h-4 bg-amber-600 text-white text-[10px] flex items-center justify-center rounded-full">
-                                ${cartCount}
-                            </span>
-                        ` : ''}
-                    </button>
-                </div>
-            </header>
-            `;
-        };
-
-        const BottomNav = () => {
-            const tabs = [
-                { id: 'home', icon: 'home', label: 'Home' },
-                { id: 'explore', icon: 'search', label: 'Explore' },
-                { id: 'wishlist', icon: 'heart', label: 'Saved' },
-                { id: 'cart', icon: 'shopping-bag', label: 'Bag', badge: state.cart.length },
-                { id: 'profile', icon: 'user', label: 'Profile' },
-            ];
-
-            return `
-            <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 pb-safe z-40">
-                <div class="flex justify-around items-center h-16 max-w-lg mx-auto">
-                    ${tabs.map(tab => {
-                        const isActive = state.activeTab === tab.id;
-                        const colorClass = isActive ? 'text-amber-600' : 'text-gray-400 hover:text-gray-600';
-                        return `
-                            <button
-                                onclick="actions.navigate('${tab.id}')"
-                                class="relative flex flex-col items-center justify-center w-full h-full space-y-1 transition-colors ${colorClass}"
-                            >
-                                <i data-lucide="${tab.icon}" width="22" stroke-width="${isActive ? 2.5 : 2}"></i>
-                                <span class="text-[10px] uppercase font-medium tracking-wide">${tab.label}</span>
-                                ${tab.badge > 0 ? `
-                                    <span class="absolute top-2 right-4 bg-red-500 text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full">
-                                        ${tab.badge}
-                                    </span>
-                                ` : ''}
-                            </button>
-                        `;
-                    }).join('')}
-                </div>
-            </div>
-            `;
-        };
-
-        // --- SCREENS ---
-
-        const renderHomeScreen = () => {
-            const featured = MOCK_PRODUCTS.filter(p => p.isNew).slice(0, 4);
-            const categories = ['Rings', 'Necklaces', 'Earrings', 'Bracelets'];
-
-            return `
-            <div class="pb-24 animate-fade-in">
-                <div class="relative h-[65vh] bg-gray-900 text-white flex items-center justify-center">
-                    <img 
-                        src="https://images.unsplash.com/photo-1573408301185-9146fe634ad0?auto=format&fit=crop&q=80&w=1600" 
-                        class="absolute inset-0 w-full h-full object-cover opacity-60"
-                    />
-                    <div class="relative z-10 text-center px-6">
-                        <p class="text-amber-400 uppercase tracking-[0.2em] mb-4 text-sm animate-slide-up">Nova Collection 2024</p>
-                        <h1 class="font-serif text-5xl md:text-6xl mb-6 leading-tight animate-slide-up" style="animation-delay: 100ms">
-                            Radiance <br/> Redefined
-                        </h1>
-                        <div class="flex justify-center">
-                            ${Button('Discover Now', "actions.navigate('explore')", 'secondary')}
-                        </div>
-                    </div>
-                </div>
-
-                <div class="max-w-7xl mx-auto px-6 py-16">
-                    <h2 class="font-serif text-3xl text-center mb-12">Shop by Category</h2>
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        ${categories.map(cat => {
-                            const img = MOCK_PRODUCTS.find(p => p.category === cat)?.image;
-                            return `
-                                <div 
-                                    onclick="actions.navigate('explore', { category: '${cat}' })"
-                                    class="group cursor-pointer relative aspect-square overflow-hidden bg-gray-100"
-                                >
-                                    <div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors z-10"></div>
-                                    <div class="absolute inset-0 flex items-center justify-center z-20">
-                                        <span class="text-white font-serif text-xl border-b border-transparent group-hover:border-white transition-all">
-                                            ${cat}
-                                        </span>
-                                    </div>
-                                    <img src="${img}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                                </div>
-                            `;
-                        }).join('')}
-                    </div>
-                </div>
-
-                <div class="bg-gray-50 py-16">
-                    <div class="max-w-7xl mx-auto px-6">
-                        <div class="flex justify-between items-end mb-8">
-                            <div>
-                                <p class="text-amber-600 uppercase text-xs font-bold tracking-wider mb-2">Just Arrived</p>
-                                <h2 class="font-serif text-3xl">New Additions</h2>
-                            </div>
-                            <button 
-                                onclick="actions.navigate('explore')"
-                                class="hidden md:flex items-center gap-2 text-sm font-medium hover:text-amber-600 transition-colors"
-                            >
-                                View All <i data-lucide="arrow-right" width="16"></i>
-                            </button>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-12">
-                            ${featured.map(product => ProductCard(product)).join('')}
-                        </div>
-                        <div class="mt-12 text-center md:hidden">
-                            ${Button('View All Arrivals', "actions.navigate('explore')", 'outline')}
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="py-24 px-6 bg-gray-900 text-white text-center">
-                    <h2 class="font-serif text-3xl mb-4">The Nova Promise</h2>
-                    <p class="text-gray-400 max-w-2xl mx-auto mb-12">
-                      Ethically sourced materials, conflict-free diamonds, and craftsmanship that lasts a lifetime.
-                    </p>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
-                      <div class="flex flex-col items-center">
-                        <i data-lucide="shield-check" class="mb-4 text-amber-500" width="32" height="32"></i>
-                        <h3 class="font-medium mb-2">Lifetime Warranty</h3>
-                        <p class="text-sm text-gray-500">We stand by the quality of our jewelry forever.</p>
-                      </div>
-                      <div class="flex flex-col items-center">
-                        <i data-lucide="truck" class="mb-4 text-amber-500" width="32" height="32"></i>
-                        <h3 class="font-medium mb-2">Free Secure Shipping</h3>
-                        <p class="text-sm text-gray-500">Insured delivery on all orders over $500.</p>
-                      </div>
-                      <div class="flex flex-col items-center">
-                        <i data-lucide="gift" class="mb-4 text-amber-500" width="32" height="32"></i>
-                        <h3 class="font-medium mb-2">Luxury Packaging</h3>
-                        <p class="text-sm text-gray-500">Every piece comes in our signature velvet box.</p>
-                      </div>
-                    </div>
-                </div>
-            </div>
-            `;
-        };
-
-        const renderExploreScreen = () => {
-            const { search, category, priceRange } = state.explore;
-            
-            const filtered = MOCK_PRODUCTS.filter(p => {
-                const matchCat = category === 'All' || p.category === category;
-                const matchSearch = p.name.toLowerCase().includes(search.toLowerCase());
-                let matchPrice = true;
-                if (priceRange === 'under1000') matchPrice = p.price < 1000;
-                if (priceRange === '1000to3000') matchPrice = p.price >= 1000 && p.price <= 3000;
-                if (priceRange === 'luxury') matchPrice = p.price > 3000;
-                return matchCat && matchSearch && matchPrice;
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    e.target.classList.add('active');
+                    currentFilter = e.target.dataset.filter;
+                    renderTasks();
+                });
             });
 
-            const categories = ['All', 'Rings', 'Necklaces', 'Earrings', 'Bracelets'];
+            // Setup drag and drop for the list container
+            taskList.addEventListener('dragover', handleDragOver);
+            taskList.addEventListener('drop', handleDrop);
+        }
 
-            return `
-            <div class="pt-20 pb-24 min-h-screen px-6 max-w-7xl mx-auto">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
-                    <div>
-                        <h1 class="font-serif text-3xl mb-2">Explore</h1>
-                        <p class="text-gray-500">${filtered.length} exquisite pieces found</p>
-                    </div>
-                    
-                    <div class="flex flex-col md:flex-row gap-4 w-full md:w-auto">
-                        <div class="relative">
-                            <i data-lucide="search" width="18" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                            <input 
-                                id="search-input"
-                                type="text" 
-                                placeholder="Search jewelry..." 
-                                class="pl-10 pr-4 py-2 border border-gray-200 focus:border-gray-900 outline-none w-full md:w-64"
-                                value="${search}"
-                                oninput="actions.setExploreSearch(this.value)"
-                            />
-                        </div>
-                        
-                        <select 
-                            class="px-4 py-2 border border-gray-200 outline-none bg-white"
-                            onchange="actions.setExplorePrice(this.value)"
-                        >
-                            <option value="all" ${priceRange === 'all' ? 'selected' : ''}>Any Price</option>
-                            <option value="under1000" ${priceRange === 'under1000' ? 'selected' : ''}>Under $1,000</option>
-                            <option value="1000to3000" ${priceRange === '1000to3000' ? 'selected' : ''}>$1,000 - $3,000</option>
-                            <option value="luxury" ${priceRange === 'luxury' ? 'selected' : ''}>Luxury ($3,000+)</option>
-                        </select>
-                    </div>
-                </div>
+        /* ========================
+           CORE FUNCTIONS
+        ======================== */
+        function saveTasks() {
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            updateCounters();
+        }
 
-                <div class="flex gap-4 overflow-x-auto pb-4 mb-8 scrollbar-hide">
-                    ${categories.map(cat => `
-                        <button
-                            onclick="actions.setExploreCategory('${cat}')"
-                            class="whitespace-nowrap px-6 py-2 rounded-full text-sm font-medium transition-colors ${category === cat ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}"
-                        >
-                            ${cat}
-                        </button>
-                    `).join('')}
-                </div>
-
-                ${filtered.length > 0 ? `
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-10">
-                        ${filtered.map(product => ProductCard(product)).join('')}
-                    </div>
-                ` : `
-                    <div class="text-center py-20">
-                        <p class="text-gray-400 mb-4">No jewelry found matching your criteria.</p>
-                        ${Button('Clear Filters', "actions.setExploreCategory('All'); actions.setExploreSearch(''); actions.setExplorePrice('all')", 'outline')}
-                    </div>
-                `}
-            </div>
-            `;
-        };
-
-        const renderProductDetailScreen = () => {
-            const product = MOCK_PRODUCTS.find(p => p.id === state.navParams.id);
-            if (!product) return renderExploreScreen();
-
-            const { selectedSize, activeImg } = state.productDetail;
-            const sizes = product.category === 'Rings' ? [5, 6, 7, 8, 9] : null;
-
-            // Render Stars
-            const stars = [...Array(5)].map((_, i) => 
-                `<i data-lucide="star" width="14" class="${i < Math.floor(product.rating) ? 'fill-current text-amber-400' : 'text-gray-300'}"></i>`
-            ).join('');
-
-            return `
-            <div class="pt-20 pb-24 bg-white min-h-screen animate-fade-in">
-                <div class="max-w-7xl mx-auto px-6">
-                    <button onclick="actions.navigate('explore')" class="flex items-center gap-2 text-gray-500 hover:text-gray-900 mb-6">
-                        <i data-lucide="chevron-left" width="20"></i> Back
-                    </button>
-
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
-                        <div class="space-y-4">
-                            <div class="aspect-square bg-gray-50 overflow-hidden">
-                                <img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover" />
-                            </div>
-                            <div class="grid grid-cols-4 gap-4">
-                                ${[0, 1, 2, 3].map(i => `
-                                    <div 
-                                        class="aspect-square cursor-pointer ${activeImg === i ? 'ring-2 ring-gray-900' : 'opacity-60 hover:opacity-100'}"
-                                        onclick="actions.setDetailImg(${i})"
-                                    >
-                                        <img src="${product.image}" class="w-full h-full object-cover" />
-                                    </div>
-                                `).join('')}
-                            </div>
-                        </div>
-
-                        <div class="lg:py-8">
-                            <div class="flex justify-between items-start mb-4">
-                                <div>
-                                    <span class="text-amber-600 font-bold tracking-wider text-xs uppercase mb-2 block">${product.category}</span>
-                                    <h1 class="font-serif text-4xl text-gray-900 mb-2">${product.name}</h1>
-                                    <div class="flex items-center gap-2 text-sm text-gray-500">
-                                        <div class="flex items-center">${stars}</div>
-                                        <span>(${product.reviews} reviews)</span>
-                                    </div>
-                                </div>
-                                <p class="text-2xl font-medium">${formatCurrency(product.price)}</p>
-                            </div>
-
-                            <p class="text-gray-600 leading-relaxed mb-8">${product.description}</p>
-
-                            <div class="space-y-6 mb-8">
-                                <div class="flex gap-8 text-sm">
-                                    <div><span class="block text-gray-400 text-xs uppercase mb-1">Material</span><span class="font-medium">${product.material}</span></div>
-                                    <div><span class="block text-gray-400 text-xs uppercase mb-1">Stone</span><span class="font-medium">${product.stone}</span></div>
-                                </div>
-
-                                ${sizes ? `
-                                    <div>
-                                        <div class="flex justify-between mb-2">
-                                            <span class="text-sm font-medium">Select Size</span>
-                                            <button class="text-xs text-gray-500 underline">Size Guide</button>
-                                        </div>
-                                        <div class="flex gap-3">
-                                            ${sizes.map(size => `
-                                                <button
-                                                    onclick="actions.setDetailSize(${size})"
-                                                    class="w-12 h-12 flex items-center justify-center border transition-all ${selectedSize === size ? 'border-gray-900 bg-gray-900 text-white' : 'border-gray-200 hover:border-gray-900'}"
-                                                >
-                                                    ${size}
-                                                </button>
-                                            `).join('')}
-                                        </div>
-                                    </div>
-                                ` : ''}
-                            </div>
-
-                            <div class="flex gap-4">
-                                ${Button(
-                                    product.inStock ? 'Add to Cart' : 'Out of Stock', 
-                                    sizes && !selectedSize ? "alert('Please select a size')" : `actions.addToCart('${product.id}', 1, ${selectedSize})`, 
-                                    'primary', 
-                                    true, 
-                                    !product.inStock
-                                )}
-                            </div>
-                            
-                            <div class="mt-8 pt-8 border-t border-gray-100 space-y-4">
-                              <div class="flex items-center gap-4 text-sm text-gray-500">
-                                <i data-lucide="truck" width="18"></i> <span>Free shipping on orders over $500</span>
-                              </div>
-                              <div class="flex items-center gap-4 text-sm text-gray-500">
-                                <i data-lucide="clock" width="18"></i> <span>Orders ship within 24 hours</span>
-                              </div>
-                              <div class="flex items-center gap-4 text-sm text-gray-500">
-                                <i data-lucide="shield-check" width="18"></i> <span>2-year extensive warranty</span>
-                              </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            `;
-        };
-
-        const renderCartScreen = () => {
-            if (state.cart.length === 0) {
-                return `
-                <div class="pt-20 pb-24 min-h-screen flex flex-col items-center justify-center px-6 text-center">
-                    <i data-lucide="shopping-bag" width="48" class="text-gray-300 mb-4"></i>
-                    <h2 class="font-serif text-2xl mb-2">Your bag is empty</h2>
-                    <p class="text-gray-500 mb-8">Looks like you haven't found your spark yet.</p>
-                    ${Button('Start Shopping', "actions.navigate('explore')", 'primary')}
-                </div>
-                `;
-            }
-
-            const total = state.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-            const shipping = total > 500 ? 0 : 25;
-            const tax = total * 0.08;
-            const finalTotal = total + shipping + tax;
-
-            return `
-            <div class="pt-20 pb-24 min-h-screen px-6 bg-gray-50">
-                <div class="max-w-4xl mx-auto">
-                    <h1 class="font-serif text-3xl mb-8">Shopping Bag (${state.cart.length})</h1>
-                    
-                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                        <div class="lg:col-span-2 space-y-4">
-                            ${state.cart.map(item => `
-                                <div class="bg-white p-4 flex gap-4 shadow-sm">
-                                    <div class="w-24 h-24 bg-gray-100 shrink-0">
-                                        <img src="${item.image}" class="w-full h-full object-cover" />
-                                    </div>
-                                    <div class="flex-1">
-                                        <div class="flex justify-between items-start mb-1">
-                                            <h3 class="font-serif text-lg">${item.name}</h3>
-                                            <button 
-                                                onclick="actions.removeFromCart('${item.id}', ${item.size})"
-                                                class="text-gray-400 hover:text-red-500"
-                                            >
-                                                <i data-lucide="trash-2" width="18"></i>
-                                            </button>
-                                        </div>
-                                        <p class="text-sm text-gray-500 mb-4">
-                                            ${item.category} ${item.size ? `• Size ${item.size}` : ''}
-                                        </p>
-                                        <div class="flex justify-between items-center">
-                                            <div class="flex items-center border border-gray-200">
-                                                <button class="p-2 hover:bg-gray-50" onclick="actions.updateQuantity('${item.id}', ${item.size}, -1)">
-                                                    <i data-lucide="minus" width="14"></i>
-                                                </button>
-                                                <span class="w-8 text-center text-sm font-medium">${item.quantity}</span>
-                                                <button class="p-2 hover:bg-gray-50" onclick="actions.updateQuantity('${item.id}', ${item.size}, 1)">
-                                                    <i data-lucide="plus" width="14"></i>
-                                                </button>
-                                            </div>
-                                            <p class="font-medium">${formatCurrency(item.price * item.quantity)}</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            `).join('')}
-                        </div>
-
-                        <div class="lg:col-span-1">
-                            <div class="bg-white p-6 shadow-sm sticky top-24">
-                                <h3 class="font-serif text-xl mb-6">Order Summary</h3>
-                                <div class="space-y-4 text-sm mb-6">
-                                    <div class="flex justify-between text-gray-600"><span>Subtotal</span><span>${formatCurrency(total)}</span></div>
-                                    <div class="flex justify-between text-gray-600"><span>Shipping</span><span>${shipping === 0 ? 'Free' : '$25.00'}</span></div>
-                                    <div class="flex justify-between text-gray-600"><span>Tax (Est.)</span><span>${formatCurrency(tax)}</span></div>
-                                    <div class="border-t pt-4 flex justify-between font-bold text-lg"><span>Total</span><span>${formatCurrency(finalTotal)}</span></div>
-                                </div>
-                                ${Button('Proceed to Checkout', "actions.navigate('checkout')", 'primary', true)}
-                                <div class="mt-6 flex justify-center gap-2 text-gray-400">
-                                    <i data-lucide="credit-card" width="20"></i>
-                                    <i data-lucide="shield-check" width="20"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            `;
-        };
-
-        const renderCheckoutScreen = () => {
-            const { checkoutStep, checkoutLoading } = state;
-
-            if (checkoutStep === 3) {
-                return `
-                <div class="pt-20 pb-24 min-h-screen flex flex-col items-center justify-center px-6 text-center animate-fade-in">
-                    <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center text-green-600 mb-6">
-                        <i data-lucide="check" width="40"></i>
-                    </div>
-                    <h2 class="font-serif text-4xl mb-4">Order Confirmed</h2>
-                    <p class="text-gray-500 mb-8 max-w-md">Thank you for choosing Nova. Your order #NV-8291 will be shipped shortly.</p>
-                    ${Button('Continue Shopping', "actions.navigate('home')", 'primary')}
-                </div>
-                `;
-            }
-
-            const Input = (label, placeholder) => `
-                <div class="flex flex-col gap-1 w-full">
-                    <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">${label}</label>
-                    <input type="text" class="border-b-2 border-gray-200 focus:border-gray-900 bg-transparent py-2 px-1 outline-none transition-colors" placeholder="${placeholder}" />
-                </div>
-            `;
-
-            return `
-            <div class="pt-20 pb-24 min-h-screen px-6 max-w-2xl mx-auto">
-                <div class="flex items-center gap-4 mb-8">
-                    <button onclick="actions.navigate('home')" class="p-2 hover:bg-gray-100 rounded-full">
-                        <i data-lucide="chevron-left" width="24"></i>
-                    </button>
-                    <h1 class="font-serif text-2xl">Checkout</h1>
-                </div>
-
-                <div class="flex gap-4 mb-8">
-                    <div class="flex-1 h-1 rounded ${checkoutStep >= 1 ? 'bg-gray-900' : 'bg-gray-200'}"></div>
-                    <div class="flex-1 h-1 rounded ${checkoutStep >= 2 ? 'bg-gray-900' : 'bg-gray-200'}"></div>
-                </div>
-
-                ${checkoutStep === 1 ? `
-                    <div class="space-y-6 animate-fade-in">
-                        <h2 class="text-lg font-bold">Shipping Details</h2>
-                        <div class="grid grid-cols-2 gap-4">
-                            ${Input('First Name', 'Jane')}
-                            ${Input('Last Name', 'Doe')}
-                        </div>
-                        ${Input('Address', '123 Luxury Lane')}
-                        <div class="grid grid-cols-2 gap-4">
-                            ${Input('City', 'New York')}
-                            ${Input('ZIP Code', '10001')}
-                        </div>
-                        ${Input('Phone', '+1 (555) 000-0000')}
-                        ${Button('Continue to Payment', "actions.setCheckoutStep(2)", 'primary', true)}
-                    </div>
-                ` : `
-                    <div class="space-y-6 animate-fade-in">
-                        <h2 class="text-lg font-bold">Payment Method</h2>
-                        <div class="p-4 border border-gray-200 rounded-lg flex items-center gap-4 bg-gray-50">
-                            <div class="w-6 h-6 rounded-full border-4 border-gray-900"></div>
-                            <span class="font-medium">Credit Card</span>
-                            <div class="ml-auto flex gap-2">
-                                <div class="w-8 h-5 bg-gray-300 rounded"></div>
-                                <div class="w-8 h-5 bg-gray-300 rounded"></div>
-                            </div>
-                        </div>
-                        ${Input('Card Number', '0000 0000 0000 0000')}
-                        <div class="grid grid-cols-2 gap-4">
-                            ${Input('Expiry Date', 'MM/YY')}
-                            ${Input('CVC', '123')}
-                        </div>
-                        ${Input('Cardholder Name', 'Jane Doe')}
-                        ${Button(checkoutLoading ? 'Processing...' : 'Pay Securely', "actions.processPayment()", 'primary', true, checkoutLoading)}
-                        <button onclick="actions.setCheckoutStep(1)" class="w-full text-center text-sm text-gray-500 hover:text-gray-900">Back to Shipping</button>
-                    </div>
-                `}
-            </div>
-            `;
-        };
-
-        const renderProfileScreen = () => {
-            if (!state.user) {
-                return `
-                <div class="pt-20 pb-24 min-h-screen flex flex-col items-center justify-center px-6 text-center">
-                    <div class="w-20 h-20 bg-amber-50 rounded-full flex items-center justify-center text-amber-600 mb-6">
-                        <i data-lucide="user" width="32"></i>
-                    </div>
-                    <h2 class="font-serif text-3xl mb-4">Nova Member</h2>
-                    <p class="text-gray-500 mb-8 max-w-sm">Sign in to track orders, manage your wishlist, and receive exclusive offers.</p>
-                    ${Button('Sign In / Join', "actions.setAuthModal(true)", 'primary')}
-                </div>
-                `;
-            }
-
-            return `
-            <div class="pt-20 pb-24 min-h-screen px-6 max-w-3xl mx-auto">
-                <div class="flex items-center gap-4 mb-12">
-                    <div class="w-16 h-16 bg-gray-900 rounded-full flex items-center justify-center text-white text-xl font-serif">
-                        ${state.user.name[0]}
-                    </div>
-                    <div>
-                        <h1 class="font-serif text-2xl">${state.user.name}</h1>
-                        <p class="text-gray-500">${state.user.email}</p>
-                    </div>
-                </div>
-
-                <div class="space-y-2">
-                    <button class="w-full flex items-center justify-between p-4 bg-white hover:bg-gray-50 border border-gray-100 transition-colors">
-                        <div class="flex items-center gap-4"><i data-lucide="shopping-bag" width="20" class="text-gray-400"></i><span class="font-medium">My Orders</span></div>
-                        <i data-lucide="chevron-right" width="16" class="text-gray-400"></i>
-                    </button>
-                    <button onclick="actions.navigate('wishlist')" class="w-full flex items-center justify-between p-4 bg-white hover:bg-gray-50 border border-gray-100 transition-colors">
-                        <div class="flex items-center gap-4"><i data-lucide="heart" width="20" class="text-gray-400"></i><span class="font-medium">Wishlist</span></div>
-                        <i data-lucide="chevron-right" width="16" class="text-gray-400"></i>
-                    </button>
-                    <button class="w-full flex items-center justify-between p-4 bg-white hover:bg-gray-50 border border-gray-100 transition-colors">
-                        <div class="flex items-center gap-4"><i data-lucide="map-pin" width="20" class="text-gray-400"></i><span class="font-medium">Addresses</span></div>
-                        <i data-lucide="chevron-right" width="16" class="text-gray-400"></i>
-                    </button>
-                    
-                    <button onclick="actions.logout()" class="w-full flex items-center gap-4 p-4 mt-8 text-red-500 hover:bg-red-50 transition-colors">
-                        <i data-lucide="log-out" width="20"></i>
-                        <span class="font-medium">Sign Out</span>
-                    </button>
-                </div>
-            </div>
-            `;
-        };
-
-        const renderWishlistScreen = () => {
-            return `
-            <div class="pt-20 pb-24 min-h-screen px-6 max-w-7xl mx-auto">
-                <h1 class="font-serif text-3xl mb-8">My Wishlist</h1>
-                ${state.wishlist.length === 0 ? `
-                    <div class="text-center py-20">
-                        <i data-lucide="heart" width="48" class="mx-auto text-gray-200 mb-4"></i>
-                        <p class="text-gray-500">Your wishlist is empty.</p>
-                    </div>
-                ` : `
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                        ${state.wishlist.map(product => `
-                            <div class="relative group">
-                                ${ProductCard(product)}
-                                ${Button('Move to Bag', `actions.addToCart('${product.id}', 1); actions.toggleWishlist('${product.id}')`, 'primary', true, false)}
-                            </div>
-                        `).join('')}
-                    </div>
-                `}
-            </div>
-            `;
-        };
-
-        const renderModal = () => {
-            const modalLayer = document.getElementById('modal-layer');
+        function updateCounters() {
+            const total = tasks.length;
+            const remaining = tasks.filter(t => !t.completed).length;
             
-            if (!state.isAuthModalOpen) {
-                modalLayer.innerHTML = '';
+            totalTasksEl.textContent = `Total: ${total}`;
+            remainingTasksEl.textContent = `Remaining: ${remaining}`;
+        }
+
+        function addTask(e) {
+            e.preventDefault();
+            
+            const text = taskInput.value.trim();
+            if (!text) return;
+
+            const newTask = {
+                id: Date.now().toString(),
+                text: text,
+                completed: false,
+                date: taskDate.value,
+                priority: taskPriority.value
+            };
+
+            tasks.unshift(newTask);
+            saveTasks();
+            
+            // Reset Form
+            taskInput.value = '';
+            taskDate.value = '';
+            taskPriority.value = 'medium';
+            
+            // Reset filter to 'all' to show the new task
+            document.querySelector('[data-filter="all"]').click();
+        }
+
+        function deleteTask(id) {
+            tasks = tasks.filter(task => task.id !== id);
+            saveTasks();
+            renderTasks();
+        }
+
+        function toggleTaskStatus(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveTasks();
+                renderTasks();
+            }
+        }
+
+        function clearCompleted() {
+            tasks = tasks.filter(task => !task.completed);
+            saveTasks();
+            renderTasks();
+        }
+
+        function makeEditable(id, textElement) {
+            textElement.contentEditable = "true";
+            textElement.focus();
+            
+            // Move cursor to the end
+            const selection = window.getSelection();
+            const range = document.createRange();
+            range.selectNodeContents(textElement);
+            range.collapse(false);
+            selection.removeAllRanges();
+            selection.addRange(range);
+
+            const saveEdit = () => {
+                textElement.contentEditable = "false";
+                const newText = textElement.textContent.trim();
+                if (newText === '') {
+                    deleteTask(id);
+                } else {
+                    const task = tasks.find(t => t.id === id);
+                    if (task) {
+                        task.text = newText;
+                        saveTasks();
+                    }
+                }
+            };
+
+            // Save on Enter or Blur
+            textElement.addEventListener('blur', saveEdit, { once: true });
+            textElement.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    textElement.blur();
+                }
+            });
+        }
+
+        /* ========================
+           DRAG AND DROP LOGIC
+        ======================== */
+        let draggedElement = null;
+
+        function handleDragStart(e) {
+            draggedElement = e.target;
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', e.target.dataset.id);
+            setTimeout(() => e.target.classList.add('dragging'), 0);
+        }
+
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+            draggedElement = null;
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            
+            const afterElement = getDragAfterElement(taskList, e.clientY);
+            const draggingElement = document.querySelector('.dragging');
+            
+            if (draggingElement) {
+                if (afterElement == null) {
+                    taskList.appendChild(draggingElement);
+                } else {
+                    taskList.insertBefore(draggingElement, afterElement);
+                }
+            }
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            const draggedId = e.dataTransfer.getData('text/plain');
+            
+            // Reorder array based on DOM positions
+            const newTasks = [];
+            [...taskList.children].forEach(li => {
+                const id = li.dataset.id;
+                const task = tasks.find(t => t.id === id);
+                if (task) newTasks.push(task);
+            });
+            
+            tasks = newTasks;
+            saveTasks();
+        }
+
+        function getDragAfterElement(container, y) {
+            const draggableElements = [...container.querySelectorAll('.task-item:not(.dragging)')];
+
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = y - box.top - box.height / 2;
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset: offset, element: child };
+                } else {
+                    return closest;
+                }
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+
+        /* ========================
+           RENDERING
+        ======================== */
+        function renderTasks() {
+            taskList.innerHTML = '';
+            
+            let filteredTasks = tasks;
+            if (currentFilter === 'pending') filteredTasks = tasks.filter(t => !t.completed);
+            if (currentFilter === 'completed') filteredTasks = tasks.filter(t => t.completed);
+
+            if (filteredTasks.length === 0) {
+                taskList.innerHTML = `
+                    <div style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                        <i class='bx bx-check-square' style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                        <p>No tasks found.</p>
+                    </div>
+                `;
                 return;
             }
 
-            modalLayer.innerHTML = `
-                <div class="fixed inset-0 z-50 flex items-center justify-center px-4">
-                    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="actions.setAuthModal(false)"></div>
-                    <div class="relative bg-white w-full max-w-md p-8 shadow-2xl animate-fade-in-up">
-                        <button class="absolute top-4 right-4 text-gray-400 hover:text-gray-900" onclick="actions.setAuthModal(false)">
-                            <i data-lucide="x" width="24"></i>
-                        </button>
-                        
-                        <h2 class="text-3xl font-serif mb-2 text-center">${state.auth.isLogin ? 'Welcome Back' : 'Join Nova'}</h2>
-                        <p class="text-gray-500 text-center mb-8 text-sm">
-                            ${state.auth.isLogin ? 'Sign in to access your jewelry box' : 'Create an account for exclusive access'}
-                        </p>
+            filteredTasks.forEach(task => {
+                const li = document.createElement('li');
+                li.className = `task-item ${task.completed ? 'completed' : ''}`;
+                li.draggable = true;
+                li.dataset.id = task.id;
 
-                        <div class="space-y-6">
-                            <div class="flex flex-col gap-1 w-full">
-                                <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Email Address</label>
-                                <input id="auth-email" type="email" class="border-b-2 border-gray-200 focus:border-gray-900 bg-transparent py-2 px-1 outline-none" placeholder="you@example.com" />
-                            </div>
-                            <div class="flex flex-col gap-1 w-full">
-                                <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Password</label>
-                                <input type="password" class="border-b-2 border-gray-200 focus:border-gray-900 bg-transparent py-2 px-1 outline-none" placeholder="••••••••" />
-                            </div>
-                            
-                            ${Button(
-                                state.auth.isLogin ? 'Sign In' : 'Create Account', 
-                                "actions.login(document.getElementById('auth-email').value || 'user@nova.com')", 
-                                'primary', 
-                                true
-                            )}
-                        </div>
+                // Drag events
+                li.addEventListener('dragstart', handleDragStart);
+                li.addEventListener('dragend', handleDragEnd);
 
-                        <div class="mt-6 text-center text-sm">
-                            <button class="text-gray-500 hover:text-amber-700 underline" onclick="actions.toggleAuthMode()">
-                                ${state.auth.isLogin ? "Don't have an account? Sign up" : "Already have an account? Sign in"}
-                            </button>
+                // Date formatter
+                const dateString = task.date ? new Date(task.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+
+                li.innerHTML = `
+                    <label class="checkbox-wrapper">
+                        <input type="checkbox" ${task.completed ? 'checked' : ''}>
+                        <span class="checkmark"></span>
+                    </label>
+                    
+                    <div class="task-content">
+                        <span class="task-text">${escapeHTML(task.text)}</span>
+                        <div class="task-meta">
+                            <span class="tag-priority ${task.priority}">${task.priority.charAt(0).toUpperCase() + task.priority.slice(1)}</span>
+                            ${dateString ? `<span class="tag-date"><i class='bx bx-calendar'></i> ${dateString}</span>` : ''}
                         </div>
                     </div>
-                </div>
-            `;
-            lucide.createIcons();
-        };
 
-        const renderApp = () => {
-            const app = document.getElementById('app');
-            let content = '';
+                    <div class="task-actions">
+                        <button class="btn-icon edit" aria-label="Edit Task">
+                            <i class='bx bx-pencil'></i>
+                        </button>
+                        <button class="btn-icon delete" aria-label="Delete Task">
+                            <i class='bx bx-trash'></i>
+                        </button>
+                    </div>
+                `;
 
-            // 1. Header
-            content += AppHeader();
+                // Event Listeners for inner elements
+                const checkbox = li.querySelector('input[type="checkbox"]');
+                const deleteBtn = li.querySelector('.delete');
+                const editBtn = li.querySelector('.edit');
+                const textElement = li.querySelector('.task-text');
 
-            // 2. Main Screen
-            content += '<main>';
-            switch(state.activeTab) {
-                case 'home': content += renderHomeScreen(); break;
-                case 'explore': content += renderExploreScreen(); break;
-                case 'product': content += renderProductDetailScreen(); break;
-                case 'cart': content += renderCartScreen(); break;
-                case 'checkout': content += renderCheckoutScreen(); break;
-                case 'profile': content += renderProfileScreen(); break;
-                case 'wishlist': content += renderWishlistScreen(); break;
-                default: content += renderHomeScreen();
+                checkbox.addEventListener('change', () => toggleTaskStatus(task.id));
+                deleteBtn.addEventListener('click', () => deleteTask(task.id));
+                editBtn.addEventListener('click', () => makeEditable(task.id, textElement));
+
+                taskList.appendChild(li);
+            });
+
+            updateCounters();
+        }
+
+        /* ========================
+           UTILITIES & THEME
+        ======================== */
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    "'": '&#39;',
+                    '"': '&quot;'
+                }[tag] || tag)
+            );
+        }
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.body.setAttribute('data-theme', 'dark');
+                themeToggleBtn.innerHTML = "<i class='bx bx-sun'></i>";
             }
-            content += '</main>';
+        }
 
-            // 3. Bottom Nav
-            content += BottomNav();
+        function toggleTheme() {
+            const isDark = document.body.getAttribute('data-theme') === 'dark';
+            
+            if (isDark) {
+                document.body.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+                themeToggleBtn.innerHTML = "<i class='bx bx-moon'></i>";
+            } else {
+                document.body.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+                themeToggleBtn.innerHTML = "<i class='bx bx-sun'></i>";
+            }
+        }
 
-            app.innerHTML = content;
-        };
-
-        // --- INIT ---
-        window.addEventListener('load', () => {
-            actions.render();
-        });
-
+        // Boot up
+        init();
     </script>
 </body>
 </html>
